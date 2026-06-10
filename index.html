@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SIXT · Salgsløpet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;600;700;800;900&family=Saira:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════════ */
+:root{
+  --bg:#07080b;
+  --c:#12141a;
+  --c2:#181c24;
+  --line:#1e222c;
+  --line2:#272d3a;
+  --sixt:#ff5f00;
+  --gold:#f5c400;
+  --silver:#bdc6d8;
+  --bronze:#d4894a;
+  --green:#1fdb7c;
+  --white:#f0f3fa;
+  --grey:#7a8499;
+  --dim:#454d60;
+  --lv1:#ff5f00;--lv2:#f5c400;--lv3:#00d4c8;--lv4:#ff3d8a;--lv5:#4ddb5f;--lv6:#9b7fff;--lv7:#3b9eff;
+  --D:'Saira Condensed',sans-serif;
+  --B:'Saira',sans-serif;
+  --M:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:var(--B);-webkit-font-smoothing:antialiased}
+
+/* ── CANVAS ── */
+#stage{
+  width:1920px; height:1080px;
+  position:absolute; top:0; left:0;
+  transform-origin:top left;
+  overflow:hidden;
+}
+
+/* ── ANIMATED BACKGROUND ── */
+#bg-canvas{position:absolute;inset:0;z-index:0;pointer-events:none}
+.stage-content{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-rows:90px 1fr 120px;
+  width:1920px;
+  height:1080px;
+}
+
+/* ══════════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════════ */
+header{
+  display:grid;
+  grid-template-columns:320px 1fr 320px;
+  align-items:center;
+  padding:0 40px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(18,20,26,.98),rgba(12,14,20,.94));
+  backdrop-filter:blur(20px);
+  position:relative;
+  z-index:10;
+}
+header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,95,0,.6),var(--gold),rgba(255,95,0,.6),transparent);
+}
+.brand{display:flex;align-items:center;gap:16px}
+.sixt-badge{
+  background:var(--sixt);color:#000;
+  font-family:var(--D);font-weight:900;font-size:38px;letter-spacing:.03em;
+  line-height:1;padding:6px 18px 4px;border-radius:8px;
+  box-shadow:0 0 40px rgba(255,95,0,.7),0 0 80px rgba(255,95,0,.3);
+  animation:badgePulse 3s ease-in-out infinite;
+}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 40px rgba(255,95,0,.7),0 0 80px rgba(255,95,0,.3)}
+  50%{box-shadow:0 0 60px rgba(255,95,0,.9),0 0 120px rgba(255,95,0,.5)}}
+.title-block{display:flex;flex-direction:column;gap:0}
+.title{font-family:var(--D);font-weight:900;font-size:34px;line-height:1;letter-spacing:.04em;text-transform:uppercase;color:var(--white)}
+.title .acc{color:var(--sixt)}
+.sub{font-size:10px;letter-spacing:.45em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-top:2px}
+
+.header-mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.goal-bar-wrap{width:560px}
+.goal-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.goal-lbl{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.goal-nums{font-family:var(--M);font-size:13px;font-weight:700;color:var(--grey)}
+.goal-nums b{color:var(--sixt);font-size:15px}
+.goal-track{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.goal-track::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.04) 0 50%,transparent 50%);background-size:20px 100%}
+.goal-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#cc4a00,var(--sixt),#ff9d5c);
+  transition:width 1.4s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+}
+.goal-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:24px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6));
+  border-radius:99px;
+  animation:goalShine 2s ease-in-out infinite;
+}
+@keyframes goalShine{0%,100%{opacity:.6}50%{opacity:1}}
+
+.clock-block{text-align:right}
+#clock{
+  font-family:var(--M);font-size:42px;font-weight:700;color:var(--white);
+  letter-spacing:.04em;line-height:1;
+  text-shadow:0 0 30px rgba(240,243,250,.25);
+}
+#date{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+
+/* ══════════════════════════════════════════════
+   RACE SECTION
+══════════════════════════════════════════════ */
+.race{
+  position:relative;
+  padding:14px 40px 10px;
+  display:flex;flex-direction:column;gap:0;
+  min-height:0;
+  overflow:hidden;
+  align-self:stretch;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 50%,rgba(255,95,0,.04),transparent),
+    radial-gradient(ellipse 40% 60% at 20% 50%,rgba(245,196,0,.03),transparent),
+    var(--bg);
+}
+.race-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.race-title{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--D);font-weight:800;font-size:18px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--grey);
+}
+.race-flag{font-size:20px;animation:flagWave .8s ease-in-out infinite alternate}
+@keyframes flagWave{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
+.station-badge{
+  font-family:var(--D);font-weight:700;font-size:13px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim);
+  padding:5px 14px;border:1px solid var(--line2);border-radius:99px;
+  background:rgba(255,255,255,.03);
+}
+
+.lanes{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px}
+
+/* ── SINGLE LANE ── */
+.lane{
+  display:grid;
+  grid-template-columns:58px 300px 1fr 40px;
+  align-items:center;
+  gap:0;
+  flex:1 1 0;
+  min-height:0;
+  position:relative;
+  border-radius:12px;
+  transition:background .4s;
+}
+.lane + .lane{
+  border-top:1px solid var(--line);
+}
+.lane.leader{
+  background:linear-gradient(90deg,rgba(245,196,0,.04),rgba(245,196,0,.02),transparent);
+}
+
+/* position number */
+.pos-wrap{display:flex;align-items:center;justify-content:center;height:100%}
+.pos-num{
+  font-family:var(--D);font-weight:900;font-size:38px;line-height:1;
+  color:var(--dim);
+  text-shadow:none;
+  transition:all .4s;
+}
+.lane.p1 .pos-num{
+  font-size:48px;color:var(--gold);
+  text-shadow:0 0 20px rgba(245,196,0,.6),0 0 40px rgba(245,196,0,.3);
+  animation:leaderPosGlow 2s ease-in-out infinite;
+}
+@keyframes leaderPosGlow{0%,100%{text-shadow:0 0 20px rgba(245,196,0,.6),0 0 40px rgba(245,196,0,.3)}50%{text-shadow:0 0 35px rgba(245,196,0,.9),0 0 70px rgba(245,196,0,.5)}}
+.lane.p2 .pos-num{color:var(--silver);font-size:42px}
+.lane.p3 .pos-num{color:var(--bronze);font-size:40px}
+
+/* timing tower */
+.tower{
+  display:flex;align-items:center;gap:14px;
+  padding:8px 20px 8px 0;
+  border-right:1px solid var(--line);
+  height:100%;
+}
+.livery-bar{
+  width:6px;flex-shrink:0;border-radius:4px;
+  height:58%;align-self:center;
+  transition:box-shadow .4s;
+}
+.lane.leader .livery-bar{
+  animation:barGlow 2s ease-in-out infinite;
+}
+@keyframes barGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6) drop-shadow(0 0 6px currentColor)}}
+.tower-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dname{
+  font-family:var(--D);font-weight:800;font-size:26px;line-height:1;
+  letter-spacing:.04em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .4s;
+}
+.lane.p1 .dname{color:var(--white)}
+.lane.p2 .dname{color:var(--white)}
+.lane.p3 .dname{color:var(--white)}
+.dstats{
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);font-weight:600;white-space:nowrap;
+}
+.dstats b{color:var(--grey);font-weight:700}
+.dsales{
+  font-family:var(--M);font-weight:700;font-size:20px;
+  white-space:nowrap;transition:color .4s;color:var(--white);
+}
+.lane.p1 .dsales{
+  color:var(--gold);font-size:24px;
+  text-shadow:0 0 16px rgba(245,196,0,.5);
+}
+
+/* track */
+.track-wrap{
+  position:relative;height:100%;
+  padding:0 8px;
+}
+.track-bg{
+  position:absolute;
+  top:28%;bottom:28%;left:8px;right:8px;
+  border-radius:6px;
+  background:
+    linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) top/100% 2px no-repeat,
+    linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) bottom/100% 2px no-repeat,
+    linear-gradient(180deg,#41454e 0%,#34383f 100%);
+  border:1px solid #4d525c;
+  overflow:hidden;
+}
+/* asphalt texture stripes */
+.track-bg::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0px,transparent 46px,
+    rgba(255,255,255,.05) 46px,rgba(255,255,255,.05) 50px
+  );
+}
+/* centre dashed line */
+.track-bg::after{
+  content:'';position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 22px,transparent 22px 44px);
+  border-radius:2px;
+}
+.lane.leader .track-bg{
+  border-color:rgba(245,196,0,.55);
+  box-shadow:0 0 22px rgba(245,196,0,.18);
+}
+.start-mark{
+  position:absolute;left:14px;top:26%;bottom:26%;
+  width:4px;background:rgba(255,255,255,.6);border-radius:2px;
+}
+
+/* exhaust / speed lines */
+.exhaust{
+  position:absolute;top:50%;transform:translateY(-50%);
+  height:3px;border-radius:3px;
+  transition:left 1.2s cubic-bezier(.2,.85,.25,1),opacity .4s;
+}
+
+/* the car */
+.f1-car{
+  position:absolute;top:50%;
+  width:140px;
+  transform:translate(-50%,-53%);
+  transition:left 1.3s cubic-bezier(.15,.9,.2,1);
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.7));
+  z-index:2;
+}
+.lane.leader .f1-car{animation:raceBob 2.2s ease-in-out infinite}
+@keyframes raceBob{0%,100%{transform:translate(-50%,-53%)}50%{transform:translate(-50%,-60%)}}
+.f1-car svg{display:block;width:100%;height:auto}
+
+/* sparks behind leader car */
+.sparks{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;z-index:3}
+.spark{
+  position:absolute;
+  width:3px;height:3px;border-radius:50%;
+  animation:sparkFly 0s linear forwards;
+}
+@keyframes sparkFly{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}
+}
+
+/* finish flag */
+.finish-col{display:flex;align-items:center;justify-content:center}
+.finish-flag{
+  width:22px;height:66%;
+  background:repeating-conic-gradient(var(--white) 0 25%,#0a0c10 0 50%) 0 0/11px 11px;
+  border-radius:4px;border:1px solid var(--line2);
+  position:relative;
+}
+.finish-flag::before{
+  content:'';position:absolute;left:-3px;top:-2px;bottom:-2px;
+  width:4px;background:var(--grey);border-radius:2px;
+}
+.leader-glow-trail{
+  position:absolute;right:0;top:25%;bottom:25%;width:80px;
+  background:linear-gradient(90deg,transparent,rgba(245,196,0,.08));
+  pointer-events:none;border-radius:0 6px 6px 0;
+}
+
+/* crown */
+.leader-crown{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  font-size:18px;
+  animation:crownFloat 2s ease-in-out infinite;
+}
+@keyframes crownFloat{0%,100%{transform:translateX(-50%) translateY(0) rotate(-3deg)}
+  50%{transform:translateX(-50%) translateY(-4px) rotate(3deg)}}
+
+/* ══════════════════════════════════════════════
+   BOTTOM DECK
+══════════════════════════════════════════════ */
+.deck{
+  display:grid;grid-template-columns:1fr 1fr 1fr auto;
+  gap:14px;padding:0 40px 14px;
+  align-items:stretch;
+}
+.kpi{
+  border-radius:16px;padding:16px 22px;
+  display:flex;flex-direction:column;gap:5px;
+  position:relative;overflow:hidden;
+  border:1px solid var(--line2);
+  background:linear-gradient(135deg,var(--c),var(--c2));
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  border-radius:16px 16px 0 0;
+}
+.kpi.sixt::before{background:linear-gradient(90deg,var(--sixt),#ff9040)}
+.kpi.gold-k::before{background:linear-gradient(90deg,var(--gold),#ffee8a)}
+.kpi.rec::before{background:linear-gradient(90deg,#888,#ccc)}
+.kpi-lbl{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.kpi-val{font-family:var(--M);font-weight:700;font-size:30px;line-height:1.1;transition:color .4s}
+.kpi.sixt .kpi-val{color:var(--sixt)}
+.kpi.gold-k .kpi-val{color:var(--gold)}
+.kpi.rec .kpi-val{color:var(--white)}
+.kpi-sub{font-size:12px;color:var(--grey)}
+.kpi-icon{position:absolute;right:16px;top:14px;font-size:22px;opacity:.7}
+/* subtle background glow per card */
+.kpi.sixt::after{content:'';position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,95,0,.08),transparent 70%);pointer-events:none}
+.kpi.gold-k::after{content:'';position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(245,196,0,.08),transparent 70%);pointer-events:none}
+
+.status-box{
+  border-radius:16px;padding:14px 22px;
+  background:linear-gradient(135deg,var(--c),var(--c2));
+  border:1px solid var(--line2);
+  display:flex;align-items:center;gap:16px;
+  min-width:260px;
+}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot.live{background:var(--green);box-shadow:0 0 12px var(--green);animation:dotPulse 2s ease-in-out infinite}
+.dot.demo{background:var(--gold)}.dot.err{background:#ff5050}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.status-text{display:flex;flex-direction:column;gap:2px}
+.s-main{font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--white)}
+.s-sub{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.edit-btn{
+  margin-top:2px;
+  background:var(--sixt);color:#000;font-family:var(--B);font-weight:700;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  padding:9px 18px;border:none;border-radius:10px;cursor:pointer;
+  white-space:nowrap;transition:all .18s;
+  box-shadow:0 4px 20px rgba(255,95,0,.4);
+}
+.edit-btn:hover{background:#ff8030;box-shadow:0 6px 28px rgba(255,95,0,.6)}
+
+/* ══════════════════════════════════════════════
+   CONTROL PANEL (slide-in)
+══════════════════════════════════════════════ */
+#scrim{position:fixed;inset:0;background:rgba(4,5,8,.8);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+#scrim.open{opacity:1;pointer-events:auto}
+#panel{
+  position:fixed;top:0;right:0;height:100vh;width:580px;max-width:96vw;
+  background:#13151c;border-left:1px solid var(--line2);
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:51;
+  display:flex;flex-direction:column;
+}
+#panel.open{transform:none}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:22px 28px;border-bottom:1px solid var(--line)}
+.ph h2{font-family:var(--D);font-weight:800;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
+.ph h2 span{color:var(--sixt)}
+.ph-close{background:transparent;border:none;color:var(--grey);font-size:28px;cursor:pointer;padding:4px 8px;border-radius:8px;line-height:1}
+.ph-close:hover{color:var(--white);background:var(--c2)}
+.p-live{
+  display:flex;align-items:center;gap:10px;padding:10px 28px;
+  border-bottom:1px solid var(--line);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--grey);
+}
+.p-body{flex:1;overflow-y:auto;padding:20px 28px 32px}
+.sl{font-family:var(--D);font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin:24px 0 12px}
+.sl:first-child{margin-top:4px}
+.erow{
+  display:grid;grid-template-columns:8px 1fr;gap:12px;
+  background:var(--c2);border:1px solid var(--line);border-radius:13px;
+  padding:12px 14px;margin-bottom:10px;
+}
+.ebar{width:8px;border-radius:4px}
+.emain{display:flex;flex-direction:column;gap:10px}
+.etop{display:flex;align-items:center;gap:10px}
+.ename{
+  flex:1;font-family:var(--D);font-weight:700;font-size:19px;
+  background:transparent;border:none;color:var(--white);outline:none;
+  border-bottom:1px solid transparent;padding:2px 0;letter-spacing:.02em;
+}
+.ename:focus{border-bottom-color:var(--line2)}
+.edel{
+  background:transparent;border:1px solid var(--line);color:var(--dim);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;flex-shrink:0;
+}
+.edel:hover{border-color:#ff5050;color:#ff5050}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.f input{
+  font-family:var(--M);font-weight:700;font-size:15px;
+  background:#0a0b0e;border:1px solid var(--line);color:var(--white);
+  border-radius:8px;padding:8px 10px;outline:none;width:100%;
+  transition:border-color .15s;
+}
+.f input:focus{border-color:var(--sixt)}
+.upghint{font-size:10px;color:var(--dim);letter-spacing:.04em;margin-top:2px}
+.upghint b{color:var(--grey)}
+.add-row{
+  width:100%;background:rgba(255,95,0,.09);
+  border:1px dashed rgba(255,95,0,.35);color:var(--sixt);
+  font-family:var(--B);font-weight:700;font-size:13px;letter-spacing:.07em;
+  padding:13px;border-radius:12px;cursor:pointer;margin-top:2px;
+}
+.add-row:hover{background:rgba(255,95,0,.18)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pnote{font-size:11px;color:var(--dim);line-height:1.6;margin-top:20px}
+.pnote b{color:var(--grey)}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="stage">
+<div class="stage-content">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="sixt-badge">SIXT</div>
+      <div class="title-block">
+        <div class="title">Salgs<span class="acc">løpet</span></div>
+        <div class="sub">Live · Denne måneden</div>
+      </div>
+    </div>
+    <div class="header-mid">
+      <div class="goal-bar-wrap">
+        <div class="goal-top">
+          <span class="goal-lbl">Lagets månedsmål</span>
+          <span class="goal-nums"><b id="goal-pct">0%</b>&nbsp; <span id="goal-abs" style="font-size:11px">0 / 0 kr</span></span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" id="goal-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="clock-block">
+      <div id="clock">00:00:00</div>
+      <div id="date">—</div>
+    </div>
+  </header>
+
+  <!-- RACE -->
+  <div class="race">
+    <div class="race-header">
+      <div class="race-title"><span class="race-flag">🏁</span><span id="station-name">Stavanger – Sola</span></div>
+      <div class="station-badge">Posisjon etter inntjening</div>
+    </div>
+    <div class="lanes" id="lanes"></div>
+  </div>
+
+  <!-- DECK -->
+  <div class="deck">
+    <div class="kpi sixt">
+      <div class="kpi-lbl">Totalt denne måneden</div>
+      <div class="kpi-val" id="d-total">–</div>
+      <div class="kpi-sub" id="d-total-sub">–</div>
+      <span class="kpi-icon">💰</span>
+    </div>
+    <div class="kpi gold-k">
+      <div class="kpi-lbl">Fører i ledelsen</div>
+      <div class="kpi-val" id="d-leader">–</div>
+      <div class="kpi-sub" id="d-leader-sub">–</div>
+      <span class="kpi-icon">👑</span>
+    </div>
+    <div class="kpi rec">
+      <div class="kpi-lbl">Rekord — beste dag</div>
+      <div class="kpi-val" id="d-record">–</div>
+      <div class="kpi-sub" id="d-record-sub">–</div>
+      <span class="kpi-icon">🏆</span>
+    </div>
+    <div class="status-box">
+      <span class="dot demo" id="dot"></span>
+      <div class="status-text">
+        <span class="s-main" id="s-main">Starter …</span>
+        <span class="s-sub" id="s-sub">—</span>
+      </div>
+      <button class="edit-btn" onclick="openPanel()">Rediger tall</button>
+    </div>
+  </div>
+
+</div><!-- /stage-content -->
+</div><!-- /stage -->
+
+<!-- PANEL -->
+<div id="scrim" onclick="closePanel()"></div>
+<aside id="panel">
+  <div class="ph">
+    <h2>Rediger <span>tall</span></h2>
+    <button class="ph-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="p-live"><span class="dot demo" id="pdot"></span><span id="plive">—</span></div>
+  <div class="p-body">
+    <div class="sl">Selgere</div>
+    <div id="erows"></div>
+    <button class="add-row" onclick="addSeller()">+ Legg til selger</button>
+    <div class="sl">Innstillinger</div>
+    <div class="sgrid">
+      <div class="f"><label>Månedsmål (kr)</label><input type="number" id="sg"/></div>
+      <div class="f"><label>Stasjon</label><input type="text" id="ss"/></div>
+    </div>
+    <div class="sl">Rekord — beste dag</div>
+    <div class="sgrid">
+      <div class="f"><label>Selger</label><input type="text" id="rrs"/></div>
+      <div class="f"><label>Sum (kr)</label><input type="number" id="rra"/></div>
+      <div class="f"><label>Kontrakter</label><input type="number" id="rrc"/></div>
+      <div class="f"><label>Dato</label><input type="text" id="rrd" placeholder="08.06.2026"/></div>
+    </div>
+    <div class="pnote" id="pnote"></div>
+  </div>
+</aside>
+
+<script type="module">
+/* ════════════════════════════════════════════════════════════════
+   ░  FIREBASE CONFIG — lim inn verdiene dine her for å gå live  ░
+   ────────────────────────────────────────────────────────────────
+   1) console.firebase.google.com → Create project
+   2) Build → Realtime Database → Create Database → europe-west → test mode
+   3) ⚙ Project settings → Your apps → </> → kopier firebaseConfig
+   4) Lim verdiene inn under. «databaseURL» er påkrevd.
+   ════════════════════════════════════════════════════════════════ */
+const FIREBASE = {
+  apiKey:"", authDomain:"", databaseURL:"", projectId:"", appId:""
+};
+
+const DEMO = {
+  sellers:[
+    {name:'Lewis',    monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'Yusuf',    monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'Thomas',   monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'Alexander',monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'Vegard',   monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'Ali',      monthly:0,contracts:0,kpi:0,upgrades:0},
+    {name:'June',     monthly:0,contracts:0,kpi:0,upgrades:0},
+  ],
+  goal:200000, station:'Stavanger – Sola',
+  record:{amount:0,seller:'',contracts:0,date:''}
+};
+
+let sellers=DEMO.sellers.map(s=>({...s}));
+let goal=DEMO.goal, stationName=DEMO.station, record={...DEMO.record};
+let fb=null, remoting=false, panelOpen=false;
+
+const LV=['var(--lv1)','var(--lv2)','var(--lv3)','var(--lv4)','var(--lv5)','var(--lv6)','var(--lv7)'];
+const LV_RAW=['#ff5f00','#f5c400','#00d4c8','#ff3d8a','#4ddb5f','#9b7fff','#3b9eff'];
+const upgPct=s=>s.kpi?((s.upgrades||0)/s.kpi)*100:0;
+const nf=n=>Number(n||0).toLocaleString('nb-NO');
+
+/* ── BACKGROUND CANVAS (moving particles / grid) ──────────────── */
+;(()=>{
+  const cv=document.getElementById('bg-canvas');
+  const ctx=cv.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+  resize(); window.addEventListener('resize',resize);
+  for(let i=0;i<70;i++) particles.push({
+    x:Math.random()*1920,y:Math.random()*1080,
+    vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.1,
+    r:Math.random()*1.4+.4,a:Math.random()*.4+.08
+  });
+  let t=0;
+  function draw(){
+    t++;
+    ctx.clearRect(0,0,W,H);
+    // dark gradient base
+    const g=ctx.createRadialGradient(W*.72,H*.1,0,W*.72,H*.1,W*.7);
+    g.addColorStop(0,'rgba(255,95,0,.028)');g.addColorStop(1,'rgba(7,8,11,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const g2=ctx.createRadialGradient(W*.18,H*.6,0,W*.18,H*.6,W*.5);
+    g2.addColorStop(0,'rgba(245,196,0,.018)');g2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+    // grid lines
+    ctx.strokeStyle='rgba(255,255,255,.025)';ctx.lineWidth=1;
+    const gs=120;
+    for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // particles
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,210,255,${p.a*(0.7+0.3*Math.sin(t*.02+p.x))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── F1 CAR SVG ──────────────────────────────────────────────── */
+function carSVG(col,num){
+  return `<svg viewBox="0 0 160 58" xmlns="http://www.w3.org/2000/svg">
+    <!-- rear wing -->
+    <rect x="4" y="10" width="18" height="5" rx="2" fill="${col}"/>
+    <rect x="8" y="10" width="4" height="16" rx="1.5" fill="#0a0c11"/>
+    <!-- floor plate -->
+    <rect x="16" y="41" width="128" height="4" rx="2" fill="#080a0e"/>
+    <!-- main body -->
+    <path d="M18 38 L46 38 Q62 37 78 33 L116 31 Q138 30 150 38 L150 40 Q138 41 116 41 L22 41 Z" fill="${col}"/>
+    <!-- sidepod shadow -->
+    <path d="M48 38 Q72 38 96 35 L112 34 Q116 38 108 40 L52 40 Z" fill="#000" opacity=".22"/>
+    <!-- engine cover -->
+    <path d="M52 37 Q60 26 74 25 L80 25 L80 37 Z" fill="${col}"/>
+    <!-- airbox intake -->
+    <path d="M62 26 Q68 20 75 20 L77 20 L77 26 Z" fill="#0a0c11"/>
+    <!-- cockpit -->
+    <path d="M77 26 Q83 23 92 24 L90 31 L78 32 Z" fill="#080a0e"/>
+    <!-- helmet -->
+    <ellipse cx="85" cy="27.5" rx="5.5" ry="4.2" fill="${col}"/>
+    <ellipse cx="85" cy="27" rx="5.5" ry="4.2" fill="#000" opacity=".18"/>
+    <rect x="84.5" y="25.5" width="5" height="3" rx="1.2" fill="#080a0e"/>
+    <!-- visor shine -->
+    <path d="M85 25 Q88 24 90 26 Q89 25 85 25Z" fill="rgba(255,255,255,.3)"/>
+    <!-- halo -->
+    <path d="M78 25 Q90 18 102 27" stroke="#111318" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M91 20.5 L91 30" stroke="#111318" stroke-width="2.8" stroke-linecap="round"/>
+    <!-- nose cone -->
+    <path d="M116 31 Q138 30 154 38 L154 39 Q138 33 116 34 Z" fill="${col}"/>
+    <path d="M144 35 L154 38 L154 39 L144 37 Z" fill="#0a0c11"/>
+    <!-- front wing -->
+    <rect x="136" y="41" width="22" height="4.5" rx="2" fill="${col}"/>
+    <rect x="146" y="37" width="4" height="6" rx="1.5" fill="#0a0c11"/>
+    <!-- number plate -->
+    <circle cx="38" cy="33" r="9" fill="rgba(255,255,255,.92)"/>
+    <text x="38" y="37" font-family="'Saira Condensed',sans-serif" font-weight="900" font-size="12" fill="#07080b" text-anchor="middle">${num}</text>
+    <!-- rear tyre -->
+    <circle cx="34" cy="44" r="13" fill="#0a0c11"/>
+    <circle cx="34" cy="44" r="13" fill="none" stroke="#1e2230" stroke-width="1.8"/>
+    <circle cx="34" cy="44" r="5.5" fill="#181c24"/>
+    <circle cx="34" cy="44" r="2.2" fill="${col}"/>
+    <!-- rear tyre shine -->
+    <path d="M27 38 Q32 36 36 37" stroke="rgba(255,255,255,.12)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- front tyre -->
+    <circle cx="128" cy="44" r="13" fill="#0a0c11"/>
+    <circle cx="128" cy="44" r="13" fill="none" stroke="#1e2230" stroke-width="1.8"/>
+    <circle cx="128" cy="44" r="5.5" fill="#181c24"/>
+    <circle cx="128" cy="44" r="2.2" fill="${col}"/>
+    <path d="M121 38 Q126 36 130 37" stroke="rgba(255,255,255,.12)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- brake glow on leader -->
+  </svg>`;
+}
+
+/* ── SPARKS ─────────────────────────────────────────────────── */
+let sparkTimer=null;
+function launchSparks(carEl,col){
+  if(!carEl) return;
+  const wrap=document.createElement('div');
+  wrap.className='sparks';
+  wrap.style.left=(parseFloat(carEl.style.left||'0')-80)+'px';
+  carEl.parentElement.appendChild(wrap);
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div');
+    s.className='spark';
+    s.style.background=col;
+    s.style.left='0px'; s.style.top=(Math.random()*12-6)+'px';
+    const angle=Math.PI+( Math.random()-.5)*1.2;
+    const dist=20+Math.random()*40;
+    s.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+    s.style.setProperty('--ty',(Math.sin(angle)*dist+Math.random()*8-4)+'px');
+    s.style.animationDuration=(0.4+Math.random()*.4)+'s';
+    s.style.animationDelay=(Math.random()*.12)+'s';
+    wrap.appendChild(s);
+  }
+  setTimeout(()=>wrap.remove(), 1000);
+}
+
+/* ── CLOCK ──────────────────────────────────────────────────── */
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+  const D=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+  const M=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+  document.getElementById('date').textContent=`${D[n.getDay()]} ${n.getDate()}. ${M[n.getMonth()]} ${n.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
+
+/* ── RENDER ─────────────────────────────────────────────────── */
+function render(){
+  const sorted=[...sellers].sort((a,b)=>(b.monthly||0)-(a.monthly||0));
+  const leaderMax=sorted[0]?.monthly||0;
+  const total=sellers.reduce((s,x)=>s+(x.monthly||0),0);
+  const totalRA=sellers.reduce((s,x)=>s+(x.contracts||0),0);
+  const avg=totalRA?Math.round(total/totalRA):0;
+  const pct=goal?Math.min(100,Math.round(total/goal*100)):0;
+
+  document.getElementById('goal-pct').textContent=pct+'%';
+  document.getElementById('goal-abs').textContent=`${nf(total)} / ${nf(goal)} kr`;
+  document.getElementById('goal-fill').style.width=pct+'%';
+  document.getElementById('station-name').textContent=stationName;
+
+  const lanesEl=document.getElementById('lanes'); lanesEl.innerHTML='';
+  sorted.forEach((s,i)=>{
+    const rank=i+1;
+    const origIdx=sellers.indexOf(s);
+    const lv=LV[origIdx%LV.length];
+    const lvRaw=LV_RAW[origIdx%LV_RAW.length];
+    const frac=leaderMax>0?(s.monthly||0)/leaderMax:0;
+    const carLeft=4+frac*83;
+    const isLeader=rank===1&&(s.monthly||0)>0;
+    const pCls=rank===1?'p1':rank===2?'p2':rank===3?'p3':'';
+
+    // exhaust lines (3 lines, fade behind car)
+    const exhaustHTML=[0,1,2].map(k=>{
+      const w=22-k*6; const op=(0.55-k*.15)*(frac>.04?1:0);
+      const top=`${42+k*5}%`;
+      return `<div class="exhaust" style="left:calc(${carLeft}% - ${68+k*16}px);width:${w}px;top:${top};background:${lv};opacity:${op}"></div>`;
+    }).join('');
+
+    // glow color for the name: gold for leader, silver for #2, otherwise car livery
+    const glowCol = rank===1 ? '#f5c400' : rank===2 ? '#bdc6d8' : lvRaw;
+
+    const lane=document.createElement('div');
+    lane.className=`lane ${pCls}${isLeader?' leader':''}`;
+    lane.innerHTML=`
+      <div class="pos-wrap"><div class="pos-num">${rank}</div></div>
+      <div class="tower">
+        <div class="livery-bar" style="background:${lv};box-shadow:0 0 10px ${lvRaw}66"></div>
+        <div class="tower-info">
+          <div class="dname" style="text-shadow:0 0 12px ${glowCol}99,0 0 26px ${glowCol}44">${(s.name||'').split(' ')[0]}</div>
+          <div class="dstats"><b>KPI ${s.kpi||0}</b> · ${s.contracts||0} RA · UPG ${upgPct(s).toFixed(2)}%</div>
+        </div>
+        <div class="dsales">${s.monthly?nf(s.monthly)+' kr':'–'}</div>
+      </div>
+      <div class="track-wrap">
+        <div class="track-bg"></div>
+        <div class="start-mark"></div>
+        ${exhaustHTML}
+        ${isLeader?`<div class="leader-glow-trail"></div>`:''}
+        <div class="f1-car" style="left:${carLeft}%">
+          ${isLeader?'<div class="leader-crown">👑</div>':''}
+          ${carSVG(lvRaw,rank)}
+        </div>
+      </div>
+      <div class="finish-col"><div class="finish-flag"></div></div>`;
+    lanesEl.appendChild(lane);
+
+    // sparks for leader every 8s
+    if(isLeader && frac>.05){
+      if(sparkTimer) clearInterval(sparkTimer);
+      sparkTimer=setInterval(()=>{
+        const carDiv=lanesEl.querySelector('.lane.leader .f1-car');
+        if(carDiv) launchSparks(carDiv,lvRaw);
+      },7000);
+    }
+  });
+
+  // KPI deck
+  document.getElementById('d-total').textContent=total?nf(total)+' kr':'–';
+  document.getElementById('d-total-sub').textContent=
+    totalRA?`${totalRA} kontrakter · snitt ${nf(avg)} kr/RA`:'Ingen salg ennå';
+  const L=sorted[0];
+  if(L&&L.monthly>0){
+    document.getElementById('d-leader').textContent=(L.name||'').split(' ')[0];
+    document.getElementById('d-leader-sub').textContent=`${nf(L.monthly)} kr · ${L.contracts||0} RA`;
+  } else {
+    document.getElementById('d-leader').textContent='–';
+    document.getElementById('d-leader-sub').textContent='Ingen salg ennå';
+  }
+  if(record?.amount){
+    document.getElementById('d-record').textContent=nf(record.amount)+' kr';
+    document.getElementById('d-record-sub').textContent=
+      `${(record.seller||'').split(' ')[0]||'–'}${record.date?' · '+record.date:''}`;
+  } else {
+    document.getElementById('d-record').textContent='–';
+    document.getElementById('d-record-sub').textContent='Ikke satt ennå';
+  }
+  fitStage();
+}
+
+/* ── FIREBASE ───────────────────────────────────────────────── */
+async function initFire(){
+  if(!FIREBASE.databaseURL){ setStatus('demo','🏎 RACE READY','Koble til Firebase for å gå live'); return; }
+  try{
+    const {initializeApp}=await import('https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js');
+    const {getDatabase,ref,onValue,set}=await import('https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js');
+    const app=initializeApp(FIREBASE); const db=getDatabase(app);
+    fb={ref,set,db};
+    onValue(ref(db,'dashboard'),snap=>{
+      const v=snap.val(); if(!v) return;
+      remoting=true;
+      if(Array.isArray(v.sellers)) sellers=v.sellers;
+      if(v.settings){
+        if(v.settings.goal!=null) goal=v.settings.goal;
+        if(v.settings.station) stationName=v.settings.station;
+        if(v.settings.record) record=v.settings.record;
+      }
+      remoting=false;
+      render(); if(panelOpen) fillPanel();
+      setStatus('live','Live – synkronisert','Firebase Realtime Database');
+    }, ()=>setStatus('err','Tilkoblingsfeil','Sjekk Firebase-regler / URL'));
+    setStatus('live','Kobler til …','Firebase');
+  }catch(e){ setStatus('err','Firebase-feil','Sjekk config / nett'); }
+}
+function push(){
+  if(!fb||remoting) return;
+  fb.set(fb.ref(fb.db,'dashboard'),{sellers,settings:{goal,station:stationName,record}});
+}
+function setStatus(k,m,s){
+  const cls='dot '+(k==='live'?'live':k==='err'?'err':'demo');
+  document.getElementById('dot').className=cls;
+  document.getElementById('s-main').textContent=m;
+  document.getElementById('s-sub').textContent=s;
+  document.getElementById('pdot').className=cls;
+  document.getElementById('plive').textContent=
+    k==='live'?'Live — endringer vises på alle skjermer umiddelbart':
+    k==='err' ?'Ikke tilkoblet — sjekk Firebase':'🏎 RACE READY — Ikke koblet til';
+}
+
+/* ── PANEL ──────────────────────────────────────────────────── */
+function openPanel(){ panelOpen=true; fillPanel();
+  document.getElementById('scrim').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+}
+function closePanel(){ panelOpen=false;
+  document.getElementById('scrim').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+}
+function fillPanel(){
+  const wrap=document.getElementById('erows'); wrap.innerHTML='';
+  sellers.forEach((s,i)=>{
+    const lv=LV[i%LV.length];
+    const row=document.createElement('div'); row.className='erow';
+    row.innerHTML=`
+      <div class="ebar" style="background:${lv}"></div>
+      <div class="emain">
+        <div class="etop">
+          <input class="ename" data-i="${i}" data-f="name" value="${(s.name||'').replace(/"/g,'&quot;')}" placeholder="Navn"/>
+          <button class="edel" data-i="${i}">✕</button>
+        </div>
+        <div class="fgrid">
+          <div class="f"><label>Sum kr</label><input type="number" data-i="${i}" data-f="monthly" value="${s.monthly||0}"/></div>
+          <div class="f"><label>Kontrakter</label><input type="number" data-i="${i}" data-f="contracts" value="${s.contracts||0}"/></div>
+          <div class="f"><label>KPI</label><input type="number" data-i="${i}" data-f="kpi" value="${s.kpi||0}"/></div>
+          <div class="f"><label>Upgrades</label><input type="number" data-i="${i}" data-f="upgrades" value="${s.upgrades||0}"/></div>
+        </div>
+        <div class="upghint">UPG: ${s.upgrades||0} ÷ ${s.kpi||0} = <b>${upgPct(s).toFixed(2)}%</b></div>
+      </div>`;
+    wrap.appendChild(row);
+  });
+  document.getElementById('sg').value=goal||0;
+  document.getElementById('ss').value=stationName||'';
+  document.getElementById('rrs').value=record?.seller||'';
+  document.getElementById('rra').value=record?.amount||0;
+  document.getElementById('rrc').value=record?.contracts||0;
+  document.getElementById('rrd').value=record?.date||'';
+  document.getElementById('pnote').innerHTML=
+    fb?'Tallene <b>lagres automatisk</b> mens du skriver og vises på alle skjermer umiddelbart.'
+      :'<b>🏎 RACE READY.</b> Koble til Firebase (se instruksjon øverst i koden) for live sync til TV.';
+}
+document.getElementById('erows').addEventListener('input',e=>{
+  const t=e.target,i=+t.dataset.i,f=t.dataset.f;
+  if(!f) return; const s=sellers[i]; if(!s) return;
+  if(f==='name') s.name=t.value;
+  else s[f]=Math.round(parseFloat(String(t.value).replace(',','.'))||0);
+  render(); push();
+  const h=t.closest('.erow')?.querySelector('.upghint');
+  if(h) h.innerHTML=`UPG: ${s.upgrades||0} ÷ ${s.kpi||0} = <b>${upgPct(s).toFixed(2)}%</b>`;
+});
+document.getElementById('erows').addEventListener('click',e=>{
+  if(e.target.classList.contains('edel')){
+    sellers.splice(+e.target.dataset.i,1); render(); push(); fillPanel();
+  }
+});
+function syncSettings(){
+  goal=Math.round(parseFloat(document.getElementById('sg').value)||0);
+  stationName=document.getElementById('ss').value;
+  record={seller:document.getElementById('rrs').value,
+    amount:Math.round(parseFloat(document.getElementById('rra').value)||0),
+    contracts:Math.round(parseFloat(document.getElementById('rrc').value)||0),
+    date:document.getElementById('rrd').value};
+  render(); push();
+}
+['sg','ss','rrs','rra','rrc','rrd'].forEach(id=>document.getElementById(id).addEventListener('input',syncSettings));
+function addSeller(){
+  sellers.push({name:'Ny selger',monthly:0,contracts:0,kpi:0,upgrades:0});
+  render(); push(); fillPanel();
+}
+
+/* ── SCALING ────────────────────────────────────────────────── */
+const DW=1920,DH=1080;
+function fitStage(){
+  const sx=window.innerWidth/DW, sy=window.innerHeight/DH;
+  const sc=Math.min(sx,sy);
+  const l=(window.innerWidth-DW*sc)/2, t=(window.innerHeight-DH*sc)/2;
+  const st=document.getElementById('stage');
+  st.style.transform=`scale(${sc})`;
+  st.style.transformOrigin='top left';
+  st.style.left=l+'px'; st.style.top=t+'px';
+}
+window.addEventListener('resize',fitStage); fitStage();
+
+window.openPanel=openPanel; window.closePanel=closePanel; window.addSeller=addSeller;
+render(); initFire();
+</script>
+</body>
+</html>
